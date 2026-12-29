@@ -1,1171 +1,133 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>「PV」 Primo Victoria — Royal Cavalry</title>
-    <style>
-        /* ==========================================================================
-           Design Tokens & Base Reset (Self-Contained, Zero External CSS)
-           ========================================================================== */
-        :root {
-            --bg-obsidian: #07090f;
-            --bg-slate: #0e1424;
-            --glass-bg: rgba(18, 24, 38, 0.62);
-            --glass-bg-hover: rgba(28, 37, 58, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-border-gold: rgba(251, 191, 36, 0.42);
-            --text-primary: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --text-muted: #94a3b8;
-            --accent-gold: #fbbf24;
-            --accent-gold-soft: rgba(251, 191, 36, 0.16);
-            --radius-xl: 24px;
-            --radius-lg: 18px;
-            --radius-md: 12px;
-            --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            min-height: 100%;
-            font-family: var(--font-sans);
-            color: var(--text-primary);
-            background: radial-gradient(circle at 20% 10%, #151f38 0%, var(--bg-obsidian) 55%, #05070c 100%);
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        button {
-            font-family: inherit;
-            cursor: pointer;
-            border: none;
-            background: transparent;
-            color: inherit;
-        }
-
-        button:focus-visible,
-        a:focus-visible,
-        label:focus-within {
-            outline: 2px solid var(--accent-gold);
-            outline-offset: 2px;
-        }
-
-        /* ==========================================================================
-           Ambient Glow Orbs (Fixed Behind Content)
-           ========================================================================== */
-        .ambient-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 999px;
-            filter: blur(95px);
-            opacity: 0.45;
-            animation: drift 18s ease-in-out infinite alternate;
-        }
-
-        .orb-gold {
-            width: 360px;
-            height: 360px;
-            top: -90px;
-            left: -80px;
-            background: rgba(245, 158, 11, 0.34);
-        }
-
-        .orb-crimson {
-            width: 340px;
-            height: 340px;
-            bottom: -110px;
-            right: -70px;
-            background: rgba(225, 29, 72, 0.24);
-            animation-delay: -6s;
-        }
-
-        .orb-indigo {
-            width: 420px;
-            height: 420px;
-            top: 42%;
-            left: 55%;
-            transform: translateX(-50%);
-            background: rgba(79, 70, 229, 0.22);
-            animation-delay: -11s;
-        }
-
-        @keyframes drift {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(28px, -24px, 0) scale(1.08); }
-        }
-
-        /* ==========================================================================
-           Layout & Glass Surfaces
-           ========================================================================== */
-        .app-shell {
-            position: relative;
-            z-index: 1;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .glass {
-            background: var(--glass-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-glass);
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1040px;
-            margin: 0 auto;
-        }
-
-        /* ==========================================================================
-           Frosted Top Navigation Bar
-           ========================================================================== */
-        .topbar-wrap {
-            position: sticky;
-            top: 14px;
-            z-index: 50;
-            padding: 0 16px;
-        }
-
-        .topbar {
-            border-radius: var(--radius-lg);
-            padding: 10px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .brand-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 4px 6px;
-            border-radius: var(--radius-md);
-            font-weight: 700;
-            font-size: 15px;
-            letter-spacing: -0.01em;
-            white-space: nowrap;
-        }
-
-        .brand-crown {
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            background: var(--accent-gold-soft);
-            border: 1px solid var(--glass-border-gold);
-            color: var(--accent-gold);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .nav-tabs {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .nav-tab {
-            padding: 8px 14px;
-            border-radius: var(--radius-md);
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            border: 1px solid transparent;
-            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .nav-tab:hover {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .nav-tab.is-active {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.14);
-            border-color: rgba(255, 255, 255, 0.22);
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 16px;
-            border-radius: var(--radius-md);
-            font-size: 14px;
-            font-weight: 600;
-            transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .btn:active {
-            transform: scale(0.97);
-        }
-
-        .btn-primary {
-            background: #f8fafc;
-            color: #090d16;
-        }
-
-        .btn-primary:hover {
-            background: #e2e8f0;
-        }
-
-        .btn-glass {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: var(--text-primary);
-        }
-
-        .btn-glass:hover {
-            background: rgba(255, 255, 255, 0.18);
-        }
-
-        .menu-toggle {
-            display: none;
-            width: 38px;
-            height: 38px;
-            border-radius: var(--radius-md);
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mobile-drawer {
-            display: none;
-            margin-top: 8px;
-            padding: 8px;
-            border-radius: var(--radius-lg);
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .mobile-drawer.is-open {
-            display: flex;
-        }
-
-        /* ==========================================================================
-           Instant View Switching + Fade / Blur Entrance (No Slide Transitions)
-           ========================================================================== */
-        .main-content {
-            flex: 1;
-            padding: 36px 16px 40px;
-        }
-
-        .view {
-            display: none;
-        }
-
-        .view.is-active {
-            display: block;
-            animation: viewFadeBlur 0.34s ease forwards;
-        }
-
-        @keyframes viewFadeBlur {
-            0% {
-                opacity: 0;
-                filter: blur(8px);
-            }
-            100% {
-                opacity: 1;
-                filter: blur(0);
-            }
-        }
-
-        .card-panel {
-            border-radius: var(--radius-xl);
-            padding: 36px 28px;
-        }
-
-        /* ==========================================================================
-           Home View
-           ========================================================================== */
-        .hero-center {
-            text-align: center;
-            max-width: 720px;
-            margin: 0 auto;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--accent-gold);
-            background: var(--accent-gold-soft);
-            border: 1px solid var(--glass-border-gold);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 999px;
-            background: #34d399;
-            box-shadow: 0 0 10px #34d399;
-        }
-
-        h1 {
-            margin: 18px 0 12px;
-            font-size: clamp(2.1rem, 5vw, 3.4rem);
-            line-height: 1.08;
-            letter-spacing: -0.025em;
-            font-weight: 800;
-        }
-
-        .lead {
-            margin: 0 auto;
-            max-width: 600px;
-            font-size: 16px;
-            line-height: 1.65;
-            color: var(--text-secondary);
-        }
-
-        .cta-row {
-            margin-top: 26px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 12px;
-        }
-
-        /* ==========================================================================
-           Wireframe Slot Cards (Slots 01 - 05)
-           ========================================================================== */
-        .slot-card {
-            width: 100%;
-            margin-top: 32px;
-            border-radius: var(--radius-lg);
-            border: 2px dashed rgba(255, 255, 255, 0.24);
-            background: rgba(255, 255, 255, 0.03);
-            overflow: hidden;
-            position: relative;
-            transition: border-color 0.2s ease, background-color 0.2s ease;
-        }
-
-        .slot-card:hover {
-            border-color: var(--glass-border-gold);
-            background: var(--glass-bg-hover);
-        }
-
-        .slot-hero {
-            aspect-ratio: 16 / 9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .slot-poster {
-            margin-top: 0;
-            aspect-ratio: 4 / 5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .slot-img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-        }
-
-        .slot-img.has-image {
-            display: block;
-        }
-
-        .slot-placeholder {
-            position: relative;
-            z-index: 1;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .slot-placeholder.is-hidden {
-            display: none;
-        }
-
-        .slot-num {
-            font-size: clamp(2rem, 4vw, 3.25rem);
-            font-weight: 800;
-            color: rgba(255, 255, 255, 0.22);
-            line-height: 1;
-        }
-
-        .slot-label {
-            margin-top: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .slot-meta {
-            margin-top: 4px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        /* ==========================================================================
-           Section Headings & Grids (About, Propagandas, Careers)
-           ========================================================================== */
-        .section-header {
-            margin-bottom: 24px;
-        }
-
-        h2 {
-            margin: 10px 0 8px;
-            font-size: clamp(1.6rem, 3.4vw, 2.35rem);
-            letter-spacing: -0.02em;
-        }
-
-        .section-sub {
-            margin: 0;
-            color: var(--text-secondary);
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .stats-grid {
-            margin-top: 28px;
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-        }
-
-        .stat-box {
-            padding: 20px;
-            border-radius: var(--radius-lg);
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .stat-desc {
-            margin-top: 4px;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        .propaganda-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-        }
-
-        .propaganda-tile {
-            border-radius: var(--radius-lg);
-            padding: 12px;
-            text-align: left;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .propaganda-caption {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
-            padding: 0 4px;
-        }
-
-        .careers-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-        }
-
-        .role-card {
-            border-radius: var(--radius-lg);
-            padding: 22px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 18px;
-        }
-
-        .role-tag {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--accent-gold);
-            background: var(--accent-gold-soft);
-            border: 1px solid var(--glass-border-gold);
-            margin-bottom: 10px;
-        }
-
-        .role-title {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .role-desc {
-            margin: 8px 0 0;
-            font-size: 14px;
-            line-height: 1.55;
-            color: var(--text-secondary);
-        }
-
-        /* ==========================================================================
-           Footer
-           ========================================================================== */
-        .footer-wrap {
-            padding: 0 16px 24px;
-        }
-
-        .footer-bar {
-            border-radius: var(--radius-lg);
-            padding: 16px 22px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .footer-link {
-            color: var(--accent-gold);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        /* ==========================================================================
-           Local Image Preview Modal
-           ========================================================================== */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(3, 6, 12, 0.76);
-            backdrop-filter: blur(10px);
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-
-        .modal-backdrop.is-open {
-            display: flex;
-            opacity: 1;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 480px;
-            border-radius: var(--radius-xl);
-            padding: 24px;
-        }
-
-        .modal-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .modal-title {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .modal-stage {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 10;
-            border-radius: var(--radius-md);
-            border: 2px dashed rgba(255, 255, 255, 0.24);
-            background: rgba(255, 255, 255, 0.03);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-actions {
-            margin-top: 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .visually-hidden-input {
-            display: none;
-        }
-
-        /* ==========================================================================
-           Toast Feedback
-           ========================================================================== */
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            z-index: 140;
-            transform: translate(-50%, 24px);
-            padding: 12px 20px;
-            border-radius: var(--radius-md);
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.25s ease, opacity 0.25s ease;
-        }
-
-        .toast.is-visible {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        /* ==========================================================================
-           Responsive Breakpoints
-           ========================================================================== */
-        @media (max-width: 900px) {
-            .propaganda-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            .careers-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 760px) {
-            .nav-tabs {
-                display: none;
-            }
-            .menu-toggle {
-                display: inline-flex;
-            }
-            .stats-grid,
-            .careers-grid {
-                grid-template-columns: 1fr;
-            }
-            .card-panel {
-                padding: 24px 18px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .topbar-actions .btn-primary {
-                padding: 9px 12px;
-                font-size: 13px;
-            }
-            .propaganda-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「PV」 Primo Victoria</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f6fb;
+      --muted: #a6b0c3;
+      --accent: #e5b54b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #1d2840, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px; }
+    nav {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; padding: 14px 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; backdrop-filter: blur(12px);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, a.btn {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+      color: var(--text); padding: 9px 14px; border-radius: 10px;
+      cursor: pointer; text-decoration: none; font-size: 14px;
+    }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    .view { display: none; margin-top: 24px; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; backdrop-filter: blur(12px);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+    .slot {
+      border: 1px dashed var(--border); border-radius: 14px; padding: 18px;
+      text-align: center; cursor: pointer; background: rgba(0,0,0,0.2);
+      min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+    }
+    .slot img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; }
+    .muted { color: var(--muted); }
+    #picker { display: none; }
+  </style>
 </head>
 <body>
-    <!-- Ambient Glow Orbs -->
-    <div class="ambient-layer" aria-hidden="true">
-        <div class="orb orb-gold"></div>
-        <div class="orb orb-crimson"></div>
-        <div class="orb orb-indigo"></div>
-    </div>
+  <div class="wrap">
+    <nav>
+      <strong>「PV」 Primo Victoria</strong>
+      <div class="tabs">
+        <button class="tab active" data-view="home">Home</button>
+        <button class="tab" data-view="about">About Us</button>
+        <button class="tab" data-view="propagandas">Propagandas</button>
+        <button class="tab" data-view="careers">Careers</button>
+      </div>
+      <a class="btn" href="https://discord.gg/primovictoria" target="_blank" rel="noopener">Join Discord</a>
+    </nav>
 
-    <div class="app-shell">
-        <!-- Frosted Glass Top Nav -->
-        <header class="topbar-wrap">
-            <nav class="topbar glass container" aria-label="Primary Navigation">
-                <button type="button" class="brand-btn" onclick="switchView('home')">
-                    <span class="brand-crown" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M4 17L2 6l6 4.5L12 4l4 6.5L22 6l-2 11H4zm1 2h14a1 1 0 010 2H5a1 1 0 010-2z"/>
-                        </svg>
-                    </span>
-                    <span>「PV」 Primo Victoria</span>
-                </button>
+    <section id="home" class="view active">
+      <div class="card">
+        <h1>Primo Victoria</h1>
+        <p class="muted">Royal Cavalry Discord clan. Click Slot 01 below to preview a banner image locally.</p>
+        <div class="slot" data-slot="01"><strong>01</strong><span class="muted">Hero Banner (16:9)</span></div>
+      </div>
+    </section>
 
-                <div class="nav-tabs" role="tablist">
-                    <button type="button" class="nav-tab is-active" data-tab="home" onclick="switchView('home')">Home</button>
-                    <button type="button" class="nav-tab" data-tab="about" onclick="switchView('about')">About Us</button>
-                    <button type="button" class="nav-tab" data-tab="propagandas" onclick="switchView('propagandas')">Propagandas</button>
-                    <button type="button" class="nav-tab" data-tab="careers" onclick="switchView('careers')">Careers</button>
-                </div>
+    <section id="about" class="view">
+      <div class="card">
+        <h2>About Us</h2>
+        <p class="muted">Community-driven clan focused on events, raids, and organized moderation.</p>
+      </div>
+    </section>
 
-                <div class="topbar-actions">
-                    <a class="btn btn-primary" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">
-                        Join Discord
-                    </a>
-                    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" onclick="toggleMobileDrawer()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <line x1="3" y1="6" x2="21" y2="6"/>
-                            <line x1="3" y1="12" x2="21" y2="12"/>
-                            <line x1="3" y1="18" x2="21" y2="18"/>
-                        </svg>
-                    </button>
-                </div>
-            </nav>
-
-            <div class="mobile-drawer glass container" id="mobileDrawer">
-                <button type="button" class="nav-tab is-active" data-tab="home" onclick="switchView('home')">Home</button>
-                <button type="button" class="nav-tab" data-tab="about" onclick="switchView('about')">About Us</button>
-                <button type="button" class="nav-tab" data-tab="propagandas" onclick="switchView('propagandas')">Propagandas</button>
-                <button type="button" class="nav-tab" data-tab="careers" onclick="switchView('careers')">Careers</button>
-            </div>
-        </header>
-
-        <!-- Multi-View Container -->
-        <main class="main-content">
-            <!-- HOME VIEW -->
-            <section id="view-home" class="view is-active container">
-                <div class="glass card-panel hero-center">
-                    <div class="badge">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        Royal Cavalry &bull; 738 Members
-                    </div>
-                    <h1>Primo Victoria</h1>
-                    <p class="lead">
-                        An active Discord clan and Royal Cavalry community hosting raids, events, and giveaways. Jump in, pick your roles, and ride with the squad.
-                    </p>
-                    <div class="cta-row">
-                        <a class="btn btn-primary" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">
-                            Join Discord
-                        </a>
-                        <button type="button" class="btn btn-glass" onclick="copyInviteLink()">
-                            Copy Invite Link
-                        </button>
-                    </div>
-
-                    <!-- Slot 01 Hero Banner Wireframe -->
-                    <button type="button" class="slot-card slot-hero" onclick="openSlotModal(0)" aria-label="Open Slot 01 Hero Banner preview">
-                        <img id="slot-img-0" class="slot-img" alt="Slot 01 uploaded preview">
-                        <div id="slot-ph-0" class="slot-placeholder">
-                            <div class="slot-num">01</div>
-                            <div class="slot-label">Slot 01 &mdash; Hero Banner</div>
-                            <div class="slot-meta">16:9 Wireframe &bull; Click to upload local image</div>
-                        </div>
-                    </button>
-                </div>
-            </section>
-
-            <!-- ABOUT US VIEW -->
-            <section id="view-about" class="view container">
-                <div class="glass card-panel">
-                    <div class="section-header">
-                        <span class="badge">Clan Overview</span>
-                        <h2>About Us</h2>
-                        <p class="section-sub">
-                            「PV」 Primo Victoria brings together 738 members for coordinated cavalry formations, casual hangouts, and community-run events. New players and veterans are both welcome.
-                        </p>
-                    </div>
-
-                    <div class="stats-grid">
-                        <div class="stat-box">
-                            <div class="stat-value">738</div>
-                            <div class="stat-desc">Discord community members</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-value">Raids &amp; Events</div>
-                            <div class="stat-desc">Regular deployments and giveaways</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-value">Public Entry</div>
-                            <div class="stat-desc">Open via discord.gg/primovictoria</div>
-                        </div>
-                    </div>
-
-                    <div class="cta-row" style="justify-content: flex-start;">
-                        <button type="button" class="btn btn-primary" onclick="switchView('propagandas')">Open Propagandas</button>
-                        <button type="button" class="btn btn-glass" onclick="switchView('careers')">View Careers</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- PROPAGANDAS VIEW (Slots 02 - 05) -->
-            <section id="view-propagandas" class="view container">
-                <div class="glass card-panel">
-                    <div class="section-header">
-                        <span class="badge">Recruitment Wireframes</span>
-                        <h2>Propagandas</h2>
-                        <p class="section-sub">
-                            Numbered poster slots (02&ndash;05). Click any tile to preview a local image from your device before publishing to Discord.
-                        </p>
-                    </div>
-
-                    <div class="propaganda-grid">
-                        <button type="button" class="glass propaganda-tile" onclick="openSlotModal(1)">
-                            <div class="slot-card slot-poster">
-                                <img id="slot-img-1" class="slot-img" alt="Slot 02 uploaded preview">
-                                <div id="slot-ph-1" class="slot-placeholder">
-                                    <div class="slot-num">02</div>
-                                    <div class="slot-label">4:5 Poster</div>
-                                    <div class="slot-meta">Upload preview</div>
-                                </div>
-                            </div>
-                            <span class="propaganda-caption">Slot 02 &mdash; Propaganda</span>
-                        </button>
-
-                        <button type="button" class="glass propaganda-tile" onclick="openSlotModal(2)">
-                            <div class="slot-card slot-poster">
-                                <img id="slot-img-2" class="slot-img" alt="Slot 03 uploaded preview">
-                                <div id="slot-ph-2" class="slot-placeholder">
-                                    <div class="slot-num">03</div>
-                                    <div class="slot-label">4:5 Poster</div>
-                                    <div class="slot-meta">Upload preview</div>
-                                </div>
-                            </div>
-                            <span class="propaganda-caption">Slot 03 &mdash; Propaganda</span>
-                        </button>
-
-                        <button type="button" class="glass propaganda-tile" onclick="openSlotModal(3)">
-                            <div class="slot-card slot-poster">
-                                <img id="slot-img-3" class="slot-img" alt="Slot 04 uploaded preview">
-                                <div id="slot-ph-3" class="slot-placeholder">
-                                    <div class="slot-num">04</div>
-                                    <div class="slot-label">4:5 Poster</div>
-                                    <div class="slot-meta">Upload preview</div>
-                                </div>
-                            </div>
-                            <span class="propaganda-caption">Slot 04 &mdash; Propaganda</span>
-                        </button>
-
-                        <button type="button" class="glass propaganda-tile" onclick="openSlotModal(4)">
-                            <div class="slot-card slot-poster">
-                                <img id="slot-img-4" class="slot-img" alt="Slot 05 uploaded preview">
-                                <div id="slot-ph-4" class="slot-placeholder">
-                                    <div class="slot-num">05</div>
-                                    <div class="slot-label">4:5 Poster</div>
-                                    <div class="slot-meta">Upload preview</div>
-                                </div>
-                            </div>
-                            <span class="propaganda-caption">Slot 05 &mdash; Propaganda</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- CAREERS VIEW -->
-            <section id="view-careers" class="view container">
-                <div class="glass card-panel">
-                    <div class="section-header">
-                        <span class="badge">Open Roles</span>
-                        <h2>Careers</h2>
-                        <p class="section-sub">
-                            Help keep Primo Victoria organized, active, and growing. Applications are handled directly in our Discord server.
-                        </p>
-                    </div>
-
-                    <div class="careers-grid">
-                        <article class="glass role-card">
-                            <div>
-                                <span class="role-tag">Moderation</span>
-                                <h3 class="role-title">Moderator</h3>
-                                <p class="role-desc">Handle tickets, enforce rules fairly, and keep chats clear of spam or ToS violations.</p>
-                            </div>
-                            <a class="btn btn-glass" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">Apply on Discord</a>
-                        </article>
-
-                        <article class="glass role-card">
-                            <div>
-                                <span class="role-tag">Operations</span>
-                                <h3 class="role-title">Event Host</h3>
-                                <p class="role-desc">Schedule cavalry drills, raids, tournaments, and community giveaways.</p>
-                            </div>
-                            <a class="btn btn-glass" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">Apply on Discord</a>
-                        </article>
-
-                        <article class="glass role-card">
-                            <div>
-                                <span class="role-tag">Creative</span>
-                                <h3 class="role-title">Poster Designer</h3>
-                                <p class="role-desc">Create recruitment graphics, banners, and announcement visuals for Slots 01&ndash;05.</p>
-                            </div>
-                            <a class="btn btn-glass" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">Apply on Discord</a>
-                        </article>
-
-                        <article class="glass role-card">
-                            <div>
-                                <span class="role-tag">Outreach</span>
-                                <h3 class="role-title">Recruiter</h3>
-                                <p class="role-desc">Welcome new members, answer onboarding questions, and share public invites.</p>
-                            </div>
-                            <a class="btn btn-glass" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">Apply on Discord</a>
-                        </article>
-
-                        <article class="glass role-card">
-                            <div>
-                                <span class="role-tag">Engineering</span>
-                                <h3 class="role-title">Developer / Scripter</h3>
-                                <p class="role-desc">Maintain utility bots, moderation logs, and clan-side scripting tools.</p>
-                            </div>
-                            <a class="btn btn-glass" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">Apply on Discord</a>
-                        </article>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <!-- Compact Footer -->
-        <footer class="footer-wrap">
-            <div class="glass footer-bar container">
-                <div>
-                    <strong>「PV」 Primo Victoria</strong> &bull;
-                    <a class="footer-link" href="https://discord.gg/primovictoria" target="_blank" rel="noopener noreferrer">discord.gg/primovictoria</a>
-                </div>
-                <button type="button" class="btn btn-glass" onclick="copyInviteLink()">Copy Invite Link</button>
-            </div>
-        </footer>
-    </div>
-
-    <!-- Local Image Preview Modal -->
-    <div id="slotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="handleBackdropClick(event)">
-        <div class="glass modal-card">
-            <div class="modal-head">
-                <div>
-                    <h3 id="modalTitle" class="modal-title">Slot 01 &mdash; Hero Banner</h3>
-                    <div id="modalMeta" class="slot-meta">Aspect 16:9</div>
-                </div>
-                <button type="button" class="btn btn-glass" onclick="closeSlotModal()">Close</button>
-            </div>
-
-            <div class="modal-stage">
-                <img id="modalPreviewImg" class="slot-img" alt="Modal local image preview">
-                <div id="modalPlaceholder" class="slot-placeholder">
-                    <div id="modalSlotNum" class="slot-num">01</div>
-                    <div class="slot-label">No local image selected</div>
-                    <div class="slot-meta">Choose a PNG, JPG, or WEBP file to preview</div>
-                </div>
-            </div>
-
-            <input type="file" id="slotFileInput" class="visually-hidden-input" accept="image/*" onchange="handleFileChange(event)">
-            <div class="modal-actions">
-                <button type="button" class="btn btn-primary" onclick="triggerFilePicker()">Upload Local Image</button>
-                <button type="button" class="btn btn-glass" onclick="clearCurrentSlotImage()">Clear Slot</button>
-            </div>
+    <section id="propagandas" class="view">
+      <div class="card">
+        <h2>Propagandas</h2>
+        <div class="grid">
+          <div class="slot" data-slot="02"><strong>02</strong><span class="muted">Poster Slot</span></div>
+          <div class="slot" data-slot="03"><strong>03</strong><span class="muted">Poster Slot</span></div>
+          <div class="slot" data-slot="04"><strong>04</strong><span class="muted">Poster Slot</span></div>
+          <div class="slot" data-slot="05"><strong>05</strong><span class="muted">Poster Slot</span></div>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="glass toast" role="status" aria-live="polite">
-        Copied https://discord.gg/primovictoria
-    </div>
+    <section id="careers" class="view">
+      <div class="card">
+        <h2>Careers</h2>
+        <div class="grid">
+          <div class="card"><h3>Moderator</h3><p class="muted">Ticket handling, strike logs, and ToS enforcement.</p></div>
+          <div class="card"><h3>Propaganda Designer</h3><p class="muted">Recruitment posters and event banners.</p></div>
+          <div class="card"><h3>Event Host</h3><p class="muted">Raids, schedules, and community giveaways.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
 
-    <script>
-        const INVITE_URL = "https://discord.gg/primovictoria";
-        const SLOT_CONFIG = [
-            { num: "01", title: "Slot 01 — Hero Banner", meta: "16:9 Wireframe" },
-            { num: "02", title: "Slot 02 — Propaganda", meta: "4:5 Wireframe" },
-            { num: "03", title: "Slot 03 — Propaganda", meta: "4:5 Wireframe" },
-            { num: "04", title: "Slot 04 — Propaganda", meta: "4:5 Wireframe" },
-            { num: "05", title: "Slot 05 — Propaganda", meta: "4:5 Wireframe" }
-        ];
+  <input id="picker" type="file" accept="image/*" />
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const views = document.querySelectorAll('.view');
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      views.forEach(v => v.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.view).classList.add('active');
+    }));
 
-        const slotObjectUrls = new Array(SLOT_CONFIG.length).fill(null);
-        let activeSlotIndex = 0;
-        let toastTimer = null;
-
-        /**
-         * Instant view switch with fade/blur entrance and zero slide transitions.
-         */
-        function switchView(viewName) {
-            const views = document.querySelectorAll(".view");
-            views.forEach((el) => el.classList.remove("is-active"));
-
-            const targetView = document.getElementById("view-" + viewName);
-            if (targetView) {
-                void targetView.offsetWidth;
-                targetView.classList.add("is-active");
-            }
-
-            const tabs = document.querySelectorAll(".nav-tab");
-            tabs.forEach((tab) => {
-                tab.classList.toggle("is-active", tab.dataset.tab === viewName);
-            });
-
-            const drawer = document.getElementById("mobileDrawer");
-            const toggle = document.getElementById("menuToggle");
-            drawer.classList.remove("is-open");
-            toggle.setAttribute("aria-expanded", "false");
-            window.scrollTo(0, 0);
-        }
-
-        function toggleMobileDrawer() {
-            const drawer = document.getElementById("mobileDrawer");
-            const toggle = document.getElementById("menuToggle");
-            const open = drawer.classList.toggle("is-open");
-            toggle.setAttribute("aria-expanded", String(open));
-        }
-
-        function openSlotModal(index) {
-            activeSlotIndex = index;
-            const cfg = SLOT_CONFIG[index];
-            document.getElementById("modalTitle").textContent = cfg.title;
-            document.getElementById("modalMeta").textContent = cfg.meta;
-            document.getElementById("modalSlotNum").textContent = cfg.num;
-
-            syncModalImage(slotObjectUrls[index]);
-
-            const modal = document.getElementById("slotModal");
-            modal.classList.add("is-open");
-        }
-
-        function closeSlotModal() {
-            const modal = document.getElementById("slotModal");
-            modal.classList.remove("is-open");
-        }
-
-        function handleBackdropClick(event) {
-            if (event.target === event.currentTarget) {
-                closeSlotModal();
-            }
-        }
-
-        function triggerFilePicker() {
-            const input = document.getElementById("slotFileInput");
-            input.value = "";
-            input.click();
-        }
-
-        function handleFileChange(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            if (slotObjectUrls[activeSlotIndex]) {
-                URL.revokeObjectURL(slotObjectUrls[activeSlotIndex]);
-            }
-
-            const url = URL.createObjectURL(file);
-            slotObjectUrls[activeSlotIndex] = url;
-            renderSlotImage(activeSlotIndex, url);
-            syncModalImage(url);
-            showToast("Preview loaded into " + SLOT_CONFIG[activeSlotIndex].num);
-        }
-
-        function clearCurrentSlotImage() {
-            if (slotObjectUrls[activeSlotIndex]) {
-                URL.revokeObjectURL(slotObjectUrls[activeSlotIndex]);
-                slotObjectUrls[activeSlotIndex] = null;
-            }
-            renderSlotImage(activeSlotIndex, null);
-            syncModalImage(null);
-            showToast("Cleared " + SLOT_CONFIG[activeSlotIndex].num);
-        }
-
-        function renderSlotImage(index, url) {
-            const img = document.getElementById("slot-img-" + index);
-            const ph = document.getElementById("slot-ph-" + index);
-            if (!img || !ph) return;
-
-            if (url) {
-                img.src = url;
-                img.classList.add("has-image");
-                ph.classList.add("is-hidden");
-            } else {
-                img.removeAttribute("src");
-                img.classList.remove("has-image");
-                ph.classList.remove("is-hidden");
-            }
-        }
-
-        function syncModalImage(url) {
-            const modalImg = document.getElementById("modalPreviewImg");
-            const modalPh = document.getElementById("modalPlaceholder");
-            if (url) {
-                modalImg.src = url;
-                modalImg.classList.add("has-image");
-                modalPh.classList.add("is-hidden");
-            } else {
-                modalImg.removeAttribute("src");
-                modalImg.classList.remove("has-image");
-                modalPh.classList.remove("is-hidden");
-            }
-        }
-
-        function copyInviteLink() {
-            const onSuccess = () => showToast("Copied " + INVITE_URL);
-
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(INVITE_URL).then(onSuccess).catch(fallbackCopy);
-            } else {
-                fallbackCopy();
-            }
-
-            function fallbackCopy() {
-                const ta = document.createElement("textarea");
-                ta.value = INVITE_URL;
-                ta.style.position = "fixed";
-                ta.style.opacity = "0";
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                try {
-                    document.execCommand("copy");
-                } catch (err) {
-                    // Ignore copy failures in restricted webviews
-                }
-                document.body.removeChild(ta);
-                onSuccess();
-            }
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById("toast");
-            toast.textContent = message;
-            toast.classList.add("is-visible");
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove("is-visible");
-            }, 2400);
-        }
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                closeSlotModal();
-            }
-        });
-    </script>
+    const picker = document.getElementById('picker');
+    let activeSlot = null;
+    document.querySelectorAll('.slot').forEach(slot => {
+      slot.addEventListener('click', () => { activeSlot = slot; picker.click(); });
+    });
+    picker.addEventListener('change', () => {
+      const file = picker.files[0];
+      if (!file || !activeSlot) return;
+      const url = URL.createObjectURL(file);
+      activeSlot.innerHTML = `<img src="${url}" alt="Slot ${activeSlot.dataset.slot}" />`;
+      picker.value = '';
+    });
+  </script>
 </body>
 </html>
-```
